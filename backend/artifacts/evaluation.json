@@ -1,0 +1,201 @@
+{
+  "version": "20261122T063027Z",
+  "trained_at": "2026-11-22T06:30:27.480902+00:00",
+  "dataset": "PulseOps synthetic telemetry v1 \u00b7 seed 42",
+  "synthetic": true,
+  "sample_interval_seconds": 5,
+  "prediction_horizon_seconds": 60,
+  "rows": 11928,
+  "seed": 42,
+  "features": [
+    "cpu",
+    "memory",
+    "disk",
+    "network",
+    "latency",
+    "requests",
+    "error_rate",
+    "available",
+    "cpu_lag6",
+    "memory_lag6",
+    "latency_lag6",
+    "error_rate_lag6",
+    "cpu_trend",
+    "memory_trend",
+    "latency_trend",
+    "error_rate_trend"
+  ],
+  "threshold": 0.22499999999999998,
+  "split": {
+    "method": "global chronological train / calibration / validation / test",
+    "purge_gap_samples": 18,
+    "ranges": {
+      "train": {
+        "min_tick": 6,
+        "max_tick": 1631,
+        "rows": 6504
+      },
+      "calibration": {
+        "min_tick": 1650,
+        "max_tick": 2081,
+        "rows": 1728
+      },
+      "validation": {
+        "min_tick": 2100,
+        "max_tick": 2441,
+        "rows": 1368
+      },
+      "test": {
+        "min_tick": 2460,
+        "max_tick": 2987,
+        "rows": 2112
+      }
+    }
+  },
+  "models": [
+    {
+      "id": "failure",
+      "name": "Failure prediction",
+      "algorithm": "XGBoost + Platt calibration",
+      "metrics": {
+        "accuracy": 0.9635416666666666,
+        "precision": 0.9559270516717325,
+        "recall": 0.9290989660265879,
+        "f1": 0.9423220973782771,
+        "roc_auc": 0.9548067668902053,
+        "pr_auc": 0.9523708764335355,
+        "false_positive_rate": 0.020209059233449476,
+        "brier_score": 0.03648442999401064,
+        "confusion_matrix": [
+          [
+            1406,
+            29
+          ],
+          [
+            48,
+            629
+          ]
+        ],
+        "samples": 2112,
+        "prevalence": 0.32054924242424243
+      }
+    },
+    {
+      "id": "anomaly",
+      "name": "Anomaly detection",
+      "algorithm": "Isolation Forest",
+      "metrics": {
+        "accuracy": 0.9365530303030303,
+        "precision": 0.9165378670788253,
+        "recall": 0.8811292719167905,
+        "f1": 0.8984848484848484,
+        "roc_auc": 0.9635147819137238,
+        "pr_auc": 0.9194117463282543,
+        "false_positive_rate": 0.037526059763724806,
+        "confusion_matrix": [
+          [
+            1385,
+            54
+          ],
+          [
+            80,
+            593
+          ]
+        ],
+        "samples": 2112,
+        "prevalence": 0.31865530303030304
+      }
+    },
+    {
+      "id": "forecast",
+      "name": "Resource forecasting",
+      "algorithm": "XGBoost regression",
+      "metrics": {
+        "cpu": {
+          "mae": 6.561185376300956,
+          "interval_coverage": 0.8731060606060606,
+          "interval_radius": 12.991337776184082
+        },
+        "memory": {
+          "mae": 2.3165665035536795,
+          "interval_coverage": 0.915719696969697,
+          "interval_radius": 4.659185592651364
+        }
+      }
+    }
+  ],
+  "feature_importance": [
+    {
+      "feature": "latency",
+      "importance": 0.606584906578064
+    },
+    {
+      "feature": "error_rate",
+      "importance": 0.08649926632642746
+    },
+    {
+      "feature": "latency_lag6",
+      "importance": 0.07478941977024078
+    },
+    {
+      "feature": "cpu",
+      "importance": 0.04976184666156769
+    },
+    {
+      "feature": "error_rate_trend",
+      "importance": 0.030904535204172134
+    },
+    {
+      "feature": "memory",
+      "importance": 0.021616794168949127
+    },
+    {
+      "feature": "memory_lag6",
+      "importance": 0.01917877048254013
+    },
+    {
+      "feature": "disk",
+      "importance": 0.01885167881846428
+    },
+    {
+      "feature": "cpu_lag6",
+      "importance": 0.016969483345746994
+    },
+    {
+      "feature": "requests",
+      "importance": 0.01680411770939827
+    },
+    {
+      "feature": "latency_trend",
+      "importance": 0.015274780802428722
+    },
+    {
+      "feature": "network",
+      "importance": 0.013416524045169353
+    },
+    {
+      "feature": "error_rate_lag6",
+      "importance": 0.010780911892652512
+    },
+    {
+      "feature": "cpu_trend",
+      "importance": 0.009605275467038155
+    },
+    {
+      "feature": "memory_trend",
+      "importance": 0.008961555548012257
+    },
+    {
+      "feature": "available",
+      "importance": 0.0
+    }
+  ],
+  "runtime": {
+    "python": "3.13.1",
+    "sklearn": "1.6.1",
+    "xgboost": "3.0.2"
+  },
+  "limitations": "Evaluation is on held-out synthetic sequences from the same generator; it does not establish production failure-prediction reliability. Intervals use validation absolute residuals and have no distribution-free time-series guarantee.",
+  "artifact": "models-20261122T063027Z.joblib",
+  "sha256": "29104fd80f63372ef882533c1cd62a964d2469393eeca77427a95e7a23d5c671"
+}

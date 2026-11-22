@@ -1,0 +1,68 @@
+import {test,expect} from '@playwright/test';
+test('operator journey: inspect telemetry, ask assistant, manage incident and approve remediation',async({page})=>{
+  const email=process.env.E2E_EMAIL,password=process.env.E2E_PASSWORD;
+  test.skip(!email||!password,'Provide E2E_EMAIL and E2E_PASSWORD for a local operator/admin account.');
+  await page.goto('/');
+  await page.getByLabel('Email address').fill(email!);
+  await page.getByLabel('Password').fill(password!);
+  await page.getByRole('button',{name:'Sign in',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Operations overview'})).toBeVisible();
+  await expect(page.getByText('Services available',{exact:true})).toBeVisible();
+  await page.screenshot({path:'test-results/overview-desktop.png',fullPage:true,animations:'disabled'});
+  await page.getByRole('link',{name:'AI Assistant',exact:false}).click();
+  await page.getByRole('textbox',{name:'Ask the operations assistant'}).fill('Which service has the highest failure risk?');
+  await page.getByRole('button',{name:'Send question'}).click();
+  await expect(page.getByText('Local fallback engine')).toBeVisible();
+  await page.getByRole('link',{name:'Incident Management'}).click();
+  await page.getByRole('button',{name:'Create incident',exact:true}).click();
+  const title=`Browser verification ${Date.now()}`;
+  await page.getByLabel('Title',{exact:true}).fill(title);
+  await page.getByRole('dialog').getByRole('button',{name:'Create incident',exact:true}).click();
+  await expect(page.getByRole('dialog').getByText(title,{exact:false}).first()).toBeVisible();
+  await page.getByRole('button',{name:'Start investigation'}).click();
+  await page.getByLabel('Resolution / investigation notes').fill('Verified telemetry and documented the browser test resolution.');
+  await page.getByRole('button',{name:'Resolve incident'}).click();
+  await expect(page.getByRole('button',{name:'Reopen incident'})).toBeVisible();
+  await page.getByRole('button',{name:'Close',exact:true}).click();
+  await page.getByRole('link',{name:'Infrastructure',exact:true}).click();
+  await page.getByRole('button',{name:'Manage',exact:true}).first().click();
+  await page.getByRole('button',{name:'Request action'}).click();
+  const dialog=page.getByRole('dialog');
+  await expect(dialog.getByRole('button',{name:'Approve & execute'})).toBeDisabled();
+  const input=dialog.getByRole('textbox');
+  await input.fill((await input.getAttribute('placeholder'))!);
+  await dialog.getByRole('button',{name:'Approve & execute'}).click();
+  await expect(page.getByText('succeeded',{exact:true}).first()).toBeVisible();
+  await page.getByRole('link',{name:'ML Model Management'}).click();
+  await expect(page.getByRole('heading',{name:'ML model management'})).toBeVisible();
+  await expect(page.getByText('Failure prediction',{exact:true})).toBeVisible();
+});
+
+test('all pages render with real API data and responsive navigation',async({page})=>{
+  const email=process.env.E2E_EMAIL,password=process.env.E2E_PASSWORD;
+  test.skip(!email||!password,'Provide a local QA operator account.');
+  const errors:string[]=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto('/');
+  await page.getByLabel('Email address').fill(email!);
+  await page.getByLabel('Password').fill(password!);
+  await page.getByRole('button',{name:'Sign in',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Operations overview'})).toBeVisible();
+  const pages=[['Infrastructure','Infrastructure'],['Live Monitoring','Live monitoring'],['AI Predictions','AI predictions'],['Anomaly Detection','Anomaly detection'],['Incident Management','Incident management'],['Root Cause Analysis','Root cause analysis'],['AI Assistant','AI operations assistant'],['ML Model Management','ML model management'],['Analytics','Analytics & reporting'],['Settings','Workspace settings']];
+  for(const [link,heading] of pages){
+    await page.getByRole('link',{name:link,exact:link!=='AI Assistant'}).click();
+    await expect(page.getByRole('heading',{name:heading,exact:true})).toBeVisible();
+    await expect(page.getByText('We couldn’t load this data')).toHaveCount(0);
+  }
+  await page.getByRole('link',{name:'Overview',exact:true}).click();
+  await page.getByRole('button',{name:'Toggle theme'}).click();
+  await page.screenshot({path:'test-results/overview-light.png',fullPage:true,animations:'disabled'});
+  await page.getByRole('button',{name:'Toggle theme'}).click();
+  await page.setViewportSize({width:390,height:844});
+  await page.getByRole('button',{name:'Open navigation'}).click();
+  await page.getByRole('link',{name:'Infrastructure',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Infrastructure',exact:true})).toBeVisible();
+  await expect(page.locator('.sidebar')).not.toHaveClass(/sidebar-open/);
+  await page.screenshot({path:'test-results/infrastructure-mobile.png',fullPage:true,animations:'disabled'});
+  expect(errors).toEqual([]);
+});
