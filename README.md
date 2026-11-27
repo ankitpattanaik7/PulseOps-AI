@@ -4,6 +4,8 @@
 
 A local-first infrastructure monitoring and incident-management application with real CPU-trained machine learning. React + FastAPI + PostgreSQL, delivered as a resource-bounded Docker Compose stack. No AWS account, GPU, external LLM or paid API is required.
 
+**Live demo:** [https://pulse-ops-ai-one.vercel.app](https://pulse-ops-ai-one.vercel.app/)
+
 > Telemetry is simulated by default. All model evaluation is measured on held-out synthetic sequences. This is a portfolio/demo system, not evidence of reliable production failure prediction. See [ML methodology](docs/ML_METHODOLOGY.md) and [development status](DEVELOPMENT_STATUS.md) for tested functionality and current limits.
 
 ![PulseOps AI running against persisted local simulation telemetry](docs/images/overview.png)
