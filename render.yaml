@@ -1,0 +1,35 @@
+# $0 demo API. Use Neon Free for persistent PostgreSQL because Render's free
+# filesystem is ephemeral and free Render Postgres expires after 30 days.
+services:
+  - type: web
+    name: pulseops-ai-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerContext: .
+    dockerfilePath: ./backend/Dockerfile.render-api
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: METRICS_TOKEN
+        generateValue: true
+      - key: BOOTSTRAP_ADMIN_EMAIL
+        sync: false
+      - key: SIMULATOR_ENABLED
+        value: "true"
+      - key: SIMULATOR_INTERVAL_SECONDS
+        value: "5"
+      - key: TELEMETRY_RETENTION_HOURS
+        value: "24"
+      - key: MODEL_DIR
+        value: /app/artifacts
+      - key: REGISTRATION_ENABLED
+        value: "true"
+      - key: PORT
+        value: "10000"

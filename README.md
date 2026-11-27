@@ -22,6 +22,10 @@ A local-first infrastructure monitoring and incident-management application with
 - Request/approve/execute/cancel simulated remediations with permission checks, atomic duplicate-execution prevention, captured previous state, failure handling and audit history.
 - CSV exports, Prometheus metrics, provisioned Grafana dashboard, optional OpenTelemetry collector, optional Kubernetes manifests and CI.
 
+## Free hosted deployment
+
+For a $0 portfolio demo URL, deploy the React UI on Vercel Hobby, the FastAPI API on Render Free, and use Neon Free PostgreSQL for persistent data. The Render API sleeps when idle, so the first visit may take about a minute to wake. Free hosting is subject to provider quotas and is not an uptime guarantee. Follow the [free deployment guide](docs/DEPLOY_RENDER.md). The complete local Docker Compose setup below remains available without hosted accounts.
+
 ## Quick start — Docker Compose (primary)
 
 Prerequisites: Docker Desktop with its WSL2 engine running, Docker Compose v2, and PowerShell. Reserve roughly 4–6 GB for Docker Desktop. Core service limits total about 2.9 GB; enabling monitoring adds about 1 GB. Actual consumption depends on workload.
@@ -209,5 +213,6 @@ DEVELOPMENT_STATUS.md   Verified state, limitations and exact next steps
 - [Optional AWS design](docs/AWS_OPTIONAL.md)
 - [Security and operational boundaries](docs/SECURITY.md)
 - [Verification record](docs/VERIFICATION.md)
+- [Free Vercel + Render + Neon deployment](docs/DEPLOY_RENDER.md)
 
 This implementation is intentionally a modular monolith. Multi-tenant isolation, production SSO, email delivery, real cloud agents, a durable distributed job queue, production incident paging and autonomous real-infrastructure changes are outside its present scope.

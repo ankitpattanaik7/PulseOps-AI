@@ -5,8 +5,12 @@ import json
 import logging
 import time
 import secrets
+from pathlib import Path
+from urllib.parse import urlsplit
 from fastapi import FastAPI, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from starlette.concurrency import run_in_threadpool
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, generate_latest
@@ -162,9 +166,13 @@ def metrics(request: Request):
 @app.websocket("/ws")
 async def websocket(socket: WebSocket):
     origin = socket.headers.get("origin")
-    if origin and origin not in settings.cors_origins.split(","):
-        await socket.close(code=1008)
-        return
+    if origin:
+        allowed = settings.cors_origins.split(",")
+        parsed = urlsplit(origin)
+        same_origin = parsed.scheme in {"http", "https"} and parsed.netloc.lower() == socket.headers.get("host", "").lower()
+        if origin not in allowed and not same_origin:
+            await socket.close(code=1008)
+            return
     await socket.accept()
     try:
         # Token travels in the first frame, never in URLs/access logs.
@@ -179,6 +187,26 @@ async def websocket(socket: WebSocket):
         pass
     except (HTTPException, ValueError, TypeError, AttributeError):
         await socket.close(code=1008)
+
+
+# The production image includes the Vite build and serves it from this API
+# process. Local Compose keeps using the dedicated Nginx frontend container.
+WEB_ROOT = Path(__file__).resolve().parents[1] / "web"
+if WEB_ROOT.is_dir():
+    if (WEB_ROOT / "assets").is_dir():
+        app.mount("/assets", StaticFiles(directory=WEB_ROOT / "assets"), name="frontend-assets")
+
+    @app.get("/{path:path}", include_in_schema=False)
+    async def frontend(path: str):
+        if path == "api" or path.startswith("api/"):
+            raise HTTPException(404, "Not found")
+        root = WEB_ROOT.resolve()
+        target = (root / path).resolve()
+        try:
+            target.relative_to(root)
+        except ValueError:
+            raise HTTPException(404, "Not found")
+        return FileResponse(target if target.is_file() else root / "index.html")
 
 
 if settings.otel_enabled:

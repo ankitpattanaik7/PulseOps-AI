@@ -8,6 +8,12 @@ class Base(DeclarativeBase):
 
 
 url = get_settings().database_url
+# Render Postgres exposes the standard ``postgresql://`` URL. Select the
+# installed psycopg 3 driver explicitly instead of SQLAlchemy's psycopg2 default.
+if url.startswith("postgres://"):
+    url = "postgresql+psycopg://" + url.removeprefix("postgres://")
+elif url.startswith("postgresql://"):
+    url = "postgresql+psycopg://" + url.removeprefix("postgresql://")
 engine = create_engine(url, pool_pre_ping=True, connect_args={"check_same_thread": False} if url.startswith("sqlite") else {})
 if url.startswith("sqlite"):
     @event.listens_for(engine, "connect")
